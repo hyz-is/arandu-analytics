@@ -181,3 +181,36 @@ Sources:
 [policy](https://business-api.tiktok.com/portal/docs?id=1739585704427522),
 [cookies](https://ads.tiktok.com/help/article/using-cookies-with-tiktok-pixel),
 [where data is kept](https://www.tiktok.com/legal/page/row/privacy-policy/pt-BR).
+
+## LinkedIn Insight Tag
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `LINKEDIN_PARTNER_ID`: Campaign Manager → Measure → Signals manager → Insight Tag → "I will use a tag manager". One `LINKEDIN_CONVERSION_…` per event: Measure → Conversion tracking → the conversion, installed by event → its `conversion_id` |
+| Address | reads |
+| Loads | `https://snap.licdn.com/li.lms-analytics/insight.min.js` |
+| Collects by itself | the address, the referrer, and the clicks on buttons (Website Actions) |
+| Stops | no page documents a way: its cookies are deleted and the page is loaded again without it |
+| Counts once | each conversion, by `event_id` |
+
+`sign_up`, `contact`, `purchase` and the application's own events are each the
+conversion they were given. One without a conversion is not told. The value of a
+purchase is **not** told: the tag's script reads one, and no page this package could
+read documents it. Set the value in the conversion's settings.
+
+In the panel: enhanced matching and enhanced conversion tracking stay **off**. They
+send e-mails, hashed.
+
+LinkedIn also names `p.adsymptotic.com` and domains of an older tag in its list. The
+script does not ask for them, and they are not in the policy.
+
+Sources:
+[partner ID](https://www.linkedin.com/help/lms/answer/a415871),
+[official template](https://github.com/linkedin/linkedin-gtm-community-template),
+[one event from two sides](https://learn.microsoft.com/en-us/linkedin/marketing/conversions/deduplication),
+[domains](https://www.linkedin.com/help/lms/answer/a425696),
+[what it collects](https://www.linkedin.com/help/lms/answer/a427660),
+[enhanced conversion tracking](https://www.linkedin.com/help/lms/answer/a423304),
+[Website Actions](https://www.linkedin.com/help/lms/answer/a1377941),
+[cookies](https://www.linkedin.com/legal/l/cookie-table).

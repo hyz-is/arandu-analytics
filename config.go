@@ -61,6 +61,8 @@ type Config struct {
 	MetaTestEventCode string
 	// TikTokPixelID is the TikTok pixel's ID.
 	TikTokPixelID string
+	// LinkedIn is the account and the conversions of LinkedIn's Insight Tag.
+	LinkedIn LinkedIn
 }
 
 const (
@@ -91,6 +93,7 @@ func FromEnv(get func(string) string) Config {
 	c.MetaConversionsToken = Secret(env("META_CONVERSIONS_TOKEN"))
 	c.MetaTestEventCode = env("META_TEST_EVENT_CODE")
 	c.TikTokPixelID = env("TIKTOK_PIXEL_ID")
+	c.LinkedIn = LinkedIn{PartnerID: env("LINKEDIN_PARTNER_ID"), Conversions: byEvent(env, "LINKEDIN_CONVERSION")}
 	// destinations: environment
 	return c
 }

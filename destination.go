@@ -75,5 +75,6 @@ var destinations = []destination{
 	metaPixel,
 	metaConversions,
 	tiktokPixel,
+	linkedinInsight,
 	// destinations: registry
 }
