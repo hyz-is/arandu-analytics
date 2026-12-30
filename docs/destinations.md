@@ -327,7 +327,7 @@ do not depend on it. The surveys need `'unsafe-inline'` in the styles and are no
 supported.
 
 The pages this package could read do not say in which country the data is kept. The
-list says so; it is in the contract with Contentsquare, and an application may ask.
+list says so. The contract with Contentsquare is where it is written.
 
 Sources:
 [no new Hotjar accounts](https://contentsquare.com/hotjar/),
@@ -337,3 +337,53 @@ Sources:
 [refusal](https://docs.contentsquare.com/en/web/send-the-users-decisions-about-data-collection/),
 [cookies](https://docs.contentsquare.com/en/web/cookies/),
 [personal data](https://docs.contentsquare.com/en/web/personal-data-handling/).
+
+## ChatGPT Ads
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `OPENAI_ADS_PIXEL_ID`: Ads Manager of OpenAI → Conversions → the Pixel ID |
+| Address | the pixel sends the site's origin alone |
+| Loads | `https://bzrcdn.openai.com/sdk/oaiq.min.js` |
+| Consent | denied, then granted, before the pixel starts |
+| Stops | `consent` false, which removes its cookies, then the page is loaded again |
+| Counts once | with the server's event, by the event's ID |
+
+| Event | Told as |
+| --- | --- |
+| each page | `page_viewed` |
+| `sign_up` | `registration_completed` |
+| `contact` | `lead_created` |
+| `purchase` | `order_created` with the value in cents |
+| the application's own | `custom` with its name |
+
+An event of the application must not have one of OpenAI's own names, such as
+`order_created`: it is refused.
+
+In the panel: automatic advanced matching stays **off**. It looks for e-mails and
+telephones in the page. OpenAI publishes no format for the pixel ID, so the check is
+only for characters that cannot be in one.
+
+Sources:
+[pixel](https://developers.openai.com/ads/measurement-pixel),
+[events](https://developers.openai.com/ads/supported-events),
+[pixel and server together](https://developers.openai.com/ads/conversion-tracking).
+
+## API de Conversões do ChatGPT Ads
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `OPENAI_ADS_CONVERSIONS_KEY`: Ads Manager of OpenAI → Conversions → the Conversions API key. It needs the pixel ID |
+| Sends to | `https://bzr.openai.com/v1/events`, from the server |
+| Sends | the event, its ID and time, the public page, the click (`__oppref`) and the value in cents |
+| Never sends | e-mail, telephone, CPF, name, IP address, the browser's name, the browser reference (`__obref`) |
+| Counts once | with the pixel's event, by the same ID |
+
+A visitor no advertisement brought has no `__oppref`, and nothing is sent for them.
+OpenAI takes an event up to 7 days after it happened.
+
+Sources:
+[Conversions API](https://developers.openai.com/ads/conversions-api),
+[the click](https://developers.openai.com/ads/conversions-api/preserve-click-ids).

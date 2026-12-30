@@ -80,5 +80,7 @@ var destinations = []destination{
 	microsoftClarity,
 	microsoftUET,
 	contentsquare,
+	openAIAds,
+	openAIConversions,
 	// destinations: registry
 }

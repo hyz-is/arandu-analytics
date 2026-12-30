@@ -70,6 +70,10 @@ type Config struct {
 	// ContentsquareTagID is Contentsquare's tag ID. Hotjar's new accounts are
 	// made there.
 	ContentsquareTagID string
+	// OpenAIPixelID is the pixel ID of the advertisements in ChatGPT.
+	OpenAIPixelID string
+	// OpenAIConversionsKey turns on OpenAI's Conversions API, for the same pixel.
+	OpenAIConversionsKey Secret
 }
 
 const (
@@ -104,6 +108,8 @@ func FromEnv(get func(string) string) Config {
 	c.ClarityProjectID = env("CLARITY_PROJECT_ID")
 	c.MicrosoftUETID = env("MICROSOFT_UET_ID")
 	c.ContentsquareTagID = env("CONTENTSQUARE_TAG_ID")
+	c.OpenAIPixelID = env("OPENAI_ADS_PIXEL_ID")
+	c.OpenAIConversionsKey = Secret(env("OPENAI_ADS_CONVERSIONS_KEY"))
 	// destinations: environment
 	return c
 }
