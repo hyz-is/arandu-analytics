@@ -36,6 +36,8 @@ GOOGLE_ADS_LABEL_SIGN_UP=
 GOOGLE_ADS_LABEL_CONTACT=
 GOOGLE_ADS_LABEL_PURCHASE=
 META_PIXEL_ID=123456789012345
+META_CONVERSIONS_TOKEN=          # secret
+META_TEST_EVENT_CODE=            # only while testing
 # destinations: environment
 ```
 

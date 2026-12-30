@@ -110,3 +110,34 @@ Sources:
 [navigation without a load](https://developers.facebook.com/docs/meta-pixel/implementation/tag_spa),
 [one event from two sides](https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events),
 [cookies](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/fbp-and-fbc).
+
+## API de Conversões da Meta
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `META_CONVERSIONS_TOKEN`, a **secret**: Meta Events Manager → the pixel → Settings → Conversions API → Generate access token. It needs `META_PIXEL_ID` and `APP_URL` |
+| Runs | on the server: `POST https://graph.facebook.com/v27.0/<pixel>/events` |
+| Consent | only for a visitor who accepted advertising, read from the cookie of the request |
+| Counts once | with the pixel, by the event's name and `event_id` |
+| Retries | in the background: 2 s, 10 s, 1 min and 5 min after an answer that may change. A refusal is final |
+
+What is sent, and it is all of it: `event_name`, `event_time`, `event_id`,
+`event_source_url` (cleaned), `action_source`, `client_user_agent`, `_fbp`, `_fbc`,
+and `value` with `currency`.
+
+Meta requires the browser's name for an event of a website and refuses an event that
+has nothing else to match by, so one with neither `_fbp` nor `_fbc` is not sent. The IP
+address is optional, and is not sent. Neither is an e-mail, a telephone, a name or a
+CPF, hashed or not.
+
+The token goes in the body and not in the address. An error of Meta's is written down
+by its codes alone, because its message for a wrong token repeats the token.
+
+Sources:
+[using the API](https://developers.facebook.com/docs/marketing-api/conversions-api/using-the-api),
+[the event](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/server-event),
+[the visitor](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/customer-information-parameters),
+[good practice](https://developers.facebook.com/docs/marketing-api/conversions-api/best-practices),
+[one event from two sides](https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events),
+[versions](https://developers.facebook.com/docs/graph-api/changelog).

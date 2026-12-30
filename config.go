@@ -54,6 +54,11 @@ type Config struct {
 	GoogleAds GoogleAds
 	// MetaPixelID is the Meta pixel's ID, all digits.
 	MetaPixelID string
+	// MetaConversionsToken turns on Meta's Conversions API, for the same pixel.
+	MetaConversionsToken Secret
+	// MetaTestEventCode shows the events in Events Manager's test screen. Meta
+	// uses them as real ones all the same, so production leaves it empty.
+	MetaTestEventCode string
 }
 
 const (
@@ -81,6 +86,8 @@ func FromEnv(get func(string) string) Config {
 	c.GoogleAnalyticsID = env("GOOGLE_ANALYTICS_ID")
 	c.GoogleAds = GoogleAds{ID: env("GOOGLE_ADS_ID"), Labels: byEvent(env, "GOOGLE_ADS_LABEL")}
 	c.MetaPixelID = env("META_PIXEL_ID")
+	c.MetaConversionsToken = Secret(env("META_CONVERSIONS_TOKEN"))
+	c.MetaTestEventCode = env("META_TEST_EVENT_CODE")
 	// destinations: environment
 	return c
 }

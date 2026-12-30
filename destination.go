@@ -73,5 +73,6 @@ var destinations = []destination{
 	googleAnalytics,
 	googleAds,
 	metaPixel,
+	metaConversions,
 	// destinations: registry
 }
