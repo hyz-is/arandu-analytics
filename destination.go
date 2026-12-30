@@ -74,5 +74,6 @@ var destinations = []destination{
 	googleAds,
 	metaPixel,
 	metaConversions,
+	tiktokPixel,
 	// destinations: registry
 }

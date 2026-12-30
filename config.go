@@ -59,6 +59,8 @@ type Config struct {
 	// MetaTestEventCode shows the events in Events Manager's test screen. Meta
 	// uses them as real ones all the same, so production leaves it empty.
 	MetaTestEventCode string
+	// TikTokPixelID is the TikTok pixel's ID.
+	TikTokPixelID string
 }
 
 const (
@@ -88,6 +90,7 @@ func FromEnv(get func(string) string) Config {
 	c.MetaPixelID = env("META_PIXEL_ID")
 	c.MetaConversionsToken = Secret(env("META_CONVERSIONS_TOKEN"))
 	c.MetaTestEventCode = env("META_TEST_EVENT_CODE")
+	c.TikTokPixelID = env("TIKTOK_PIXEL_ID")
 	// destinations: environment
 	return c
 }

@@ -141,3 +141,43 @@ Sources:
 [good practice](https://developers.facebook.com/docs/marketing-api/conversions-api/best-practices),
 [one event from two sides](https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events),
 [versions](https://developers.facebook.com/docs/graph-api/changelog).
+
+## Pixel do TikTok
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `TIKTOK_PIXEL_ID`: TikTok Ads Manager → Events Manager → Connect data source → Web → the pixel → its ID |
+| Address | reads |
+| Loads | `https://analytics.tiktok.com/i18n/pixel/events.js` |
+| Collects by itself | `historyObserver` is off, so each page is told once, by the package |
+| Stops | `ttq.revokeConsent()`, then the page is loaded again |
+| Counts once | each event, by its name and `event_id` |
+
+| event | told as |
+| --- | --- |
+| page view | `page` |
+| `sign_up` | `CompleteRegistration` |
+| `contact` | `Contact` |
+| `purchase` | `Purchase`, with `value` and `currency` |
+| other | not told: TikTok's page lists the events it takes, and no other |
+
+`bytedance:` and `sslocal:` in `frame-src` are in TikTok's own list. They are how the
+pixel talks to TikTok's app when the page is open inside it, which is where a visit
+from an advertisement starts.
+
+In the panel: Events Manager → the pixel → Settings → Automatic advanced matching
+stays **off**. It reads e-mails and telephones from the page's forms.
+
+TikTok says it keeps data in Singapore, Malaysia, Thailand, the United States and the
+European Economic Area.
+
+Sources:
+[installing](https://business-api.tiktok.com/portal/docs?id=1739585702922241),
+[events](https://business-api.tiktok.com/portal/docs?id=1739585696931842),
+[consent](https://business-api.tiktok.com/portal/docs?id=1795929012554754),
+[navigation without a load](https://business-api.tiktok.com/portal/docs?id=1801524003169281),
+[one event from two sides](https://business-api.tiktok.com/portal/docs?id=1739584864945154),
+[policy](https://business-api.tiktok.com/portal/docs?id=1739585704427522),
+[cookies](https://ads.tiktok.com/help/article/using-cookies-with-tiktok-pixel),
+[where data is kept](https://www.tiktok.com/legal/page/row/privacy-policy/pt-BR).

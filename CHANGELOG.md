@@ -34,3 +34,4 @@ a release is corrected by another release and never by moving a tag.
   - Google Ads conversions, sharing the Google tag with Google Analytics.
   - The Meta pixel, with automatic collection turned off.
   - Meta's Conversions API, from the server, with no personal data and no IP address.
+  - The TikTok pixel.

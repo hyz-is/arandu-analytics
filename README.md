@@ -38,6 +38,7 @@ GOOGLE_ADS_LABEL_PURCHASE=
 META_PIXEL_ID=123456789012345
 META_CONVERSIONS_TOKEN=          # secret
 META_TEST_EVENT_CODE=            # only while testing
+TIKTOK_PIXEL_ID=C4XXXXXXXXXXXXXXXXXX
 # destinations: environment
 ```
 
