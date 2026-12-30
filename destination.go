@@ -47,7 +47,8 @@ type Cookie struct {
 	ThirdParty bool
 }
 
-// NotPublished is the duration of a cookie whose company publishes none.
+// NotPublished is what the list says where a company publishes nothing: how long
+// a cookie lasts, or the country where the data is kept.
 const NotPublished = "não informado pela empresa"
 
 // destination is one tool this package knows how to run. Adding a tool is one
@@ -78,5 +79,6 @@ var destinations = []destination{
 	linkedinInsight,
 	microsoftClarity,
 	microsoftUET,
+	contentsquare,
 	// destinations: registry
 }

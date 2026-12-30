@@ -491,6 +491,8 @@
 			if (done) tag.addEventListener('load', done);
 			document.head.appendChild(tag);
 		},
+		// forget deletes cookies by name, on this host and on its parents.
+		forget: function (names) { forget({ cookies: names }); },
 		track: track,
 		preferences: function (opener) { openers.forEach(function (open) { open(opener); }); },
 		choice: function () { var decision = choice(); return decision ? { measurement: decision.measurement, advertising: decision.advertising } : null; }

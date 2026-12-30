@@ -38,3 +38,4 @@ a release is corrected by another release and never by moving a tag.
   - LinkedIn's Insight Tag and its conversions.
   - Microsoft Clarity.
   - Microsoft Advertising (UET).
+  - Contentsquare, where new Hotjar accounts are made.

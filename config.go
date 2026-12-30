@@ -67,6 +67,9 @@ type Config struct {
 	ClarityProjectID string
 	// MicrosoftUETID is Microsoft Advertising's UET tag ID.
 	MicrosoftUETID string
+	// ContentsquareTagID is Contentsquare's tag ID. Hotjar's new accounts are
+	// made there.
+	ContentsquareTagID string
 }
 
 const (
@@ -100,6 +103,7 @@ func FromEnv(get func(string) string) Config {
 	c.LinkedIn = LinkedIn{PartnerID: env("LINKEDIN_PARTNER_ID"), Conversions: byEvent(env, "LINKEDIN_CONVERSION")}
 	c.ClarityProjectID = env("CLARITY_PROJECT_ID")
 	c.MicrosoftUETID = env("MICROSOFT_UET_ID")
+	c.ContentsquareTagID = env("CONTENTSQUARE_TAG_ID")
 	// destinations: environment
 	return c
 }

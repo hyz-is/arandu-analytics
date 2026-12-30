@@ -294,3 +294,46 @@ Sources:
 [examples](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_uet_exampleeventsecommerce),
 [safeguards](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uettechnicalsafeguards),
 [where the tag is](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_uetv2findtag).
+
+## Contentsquare (Hotjar)
+
+Hotjar makes no new accounts: "It's no longer possible to create a new account on
+Hotjar". A new one is made at Contentsquare, which has the recordings and the heat
+maps, and this is its tag.
+
+| | |
+| --- | --- |
+| Category | measurement |
+| Code | `CONTENTSQUARE_TAG_ID`: the name of the file in the installation code, `https://t.contentsquare.net/uxa/<ID>.js` |
+| Address | is told: the path and the parameters are the clean ones |
+| Loads | `https://t.contentsquare.net/uxa/<ID>.js` |
+| Collects by itself | clicks, scrolling, movement and the page's content |
+| Stops | `optout`, its cookies are deleted and the page is loaded again |
+
+| Event | Told as |
+| --- | --- |
+| the first page | the tag's own, with `setPath` and `setQuery` |
+| each later page | `trackPageview` |
+| `purchase` | `trackPageEvent` and a transaction with its number, value and currency |
+| the others | `trackPageEvent` with the name |
+
+In the panel: Data masking stays on Full or Partial masking.
+
+Contentsquare's base policy also has `'unsafe-inline'` in the scripts, for the
+snippet it asks to paste, and `app.contentsquare.com`, for opening the site inside its
+panel to draw a zoning. The package needs the first for nothing. Without the second,
+the zoning opened from the panel does not work on the site; recordings and heat maps
+do not depend on it. The surveys need `'unsafe-inline'` in the styles and are not
+supported.
+
+The pages this package could read do not say in which country the data is kept. The
+list says so; it is in the contract with Contentsquare, and an application may ask.
+
+Sources:
+[no new Hotjar accounts](https://contentsquare.com/hotjar/),
+[policy](https://docs.contentsquare.com/en/web/content-security-policy/),
+[commands](https://docs.contentsquare.com/en/web/command-reference/),
+[pages](https://docs.contentsquare.com/en/web/sending-pageviews/),
+[refusal](https://docs.contentsquare.com/en/web/send-the-users-decisions-about-data-collection/),
+[cookies](https://docs.contentsquare.com/en/web/cookies/),
+[personal data](https://docs.contentsquare.com/en/web/personal-data-handling/).
