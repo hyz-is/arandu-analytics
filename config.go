@@ -50,6 +50,8 @@ type Config struct {
 	// destinations: fields
 	// GoogleAnalyticsID is the measurement ID of Google Analytics 4: "G-…".
 	GoogleAnalyticsID string
+	// GoogleAds is the account and the conversions of Google Ads.
+	GoogleAds GoogleAds
 }
 
 const (
@@ -75,6 +77,7 @@ func FromEnv(get func(string) string) Config {
 	env := func(name string) string { return strings.TrimSpace(get(name)) }
 	c := Config{BaseURL: env("APP_URL")}
 	c.GoogleAnalyticsID = env("GOOGLE_ANALYTICS_ID")
+	c.GoogleAds = GoogleAds{ID: env("GOOGLE_ADS_ID"), Labels: byEvent(env, "GOOGLE_ADS_LABEL")}
 	// destinations: environment
 	return c
 }

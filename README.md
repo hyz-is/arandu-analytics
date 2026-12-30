@@ -31,6 +31,10 @@ There is no table, no route and nothing to register.
 APP_URL=https://example.com
 # one tool per line; leave out the ones the product does not use
 GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX
+GOOGLE_ADS_ID=AW-123456789
+GOOGLE_ADS_LABEL_SIGN_UP=
+GOOGLE_ADS_LABEL_CONTACT=
+GOOGLE_ADS_LABEL_PURCHASE=
 # destinations: environment
 ```
 

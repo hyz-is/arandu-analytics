@@ -48,3 +48,29 @@ Sources:
 [policy](https://developers.google.com/tag-platform/security/guides/csp),
 [enhanced measurement](https://support.google.com/analytics/answer/9216061),
 [cookies](https://support.google.com/analytics/answer/11397207).
+
+## Google Ads
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `GOOGLE_ADS_ID` and one `GOOGLE_ADS_LABEL_…` per event: Google Ads → Goals → Conversions → the conversion action → Tag setup → Use Google Tag Manager shows the Conversion ID (write it as `AW-<ID>`) and the Conversion Label |
+| Address | reads: no page says that a conversion's own address can be told |
+| Loads | the Google tag, shared with Google Analytics |
+| Consent | Consent Mode: `ad_storage`, `ad_user_data` and `ad_personalization` |
+| Stops | the three denied, then the page is loaded again |
+| Counts once | each conversion, by `transaction_id` |
+
+`sign_up`, `contact`, `purchase` and the application's own events are each a
+`conversion` of the label they were given. One without a label is not told. A page
+view is not told: the tag records the click and nothing else.
+
+Enhanced conversions, which send a hashed e-mail or telephone, stay off in the
+conversion action's settings.
+
+Sources:
+[conversions](https://developers.google.com/tag-platform/devguides/conversions),
+[transaction ID](https://support.google.com/google-ads/answer/6386790),
+[consent](https://developers.google.com/tag-platform/security/guides/consent),
+[policy](https://developers.google.com/tag-platform/security/guides/csp),
+[cookies](https://business.safety.google/adscookies/).

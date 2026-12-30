@@ -31,3 +31,4 @@ a release is corrected by another release and never by moving a tag.
 - Addresses without personal data, and no tool in the private area.
 - Destinations:
   - Google Analytics 4, with Consent Mode.
+  - Google Ads conversions, sharing the Google tag with Google Analytics.
