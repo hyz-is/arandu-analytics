@@ -74,3 +74,39 @@ Sources:
 [consent](https://developers.google.com/tag-platform/security/guides/consent),
 [policy](https://developers.google.com/tag-platform/security/guides/csp),
 [cookies](https://business.safety.google/adscookies/).
+
+## Pixel da Meta
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `META_PIXEL_ID`: Meta Events Manager → Data sources → the pixel → its ID |
+| Address | reads |
+| Loads | `https://connect.facebook.net/en_US/fbevents.js` |
+| Collects by itself | nothing: `autoConfig` is off before `init`, so clicks on buttons and the page's metadata are not sent, and `disablePushState` leaves each page to the package |
+| Stops | `fbq('consent', 'revoke')`, then the page is loaded again |
+| Counts once | each event, by its name and `eventID`, within 48 hours |
+
+| event | told as |
+| --- | --- |
+| page view | `PageView` |
+| `sign_up` | `CompleteRegistration` |
+| `contact` | `Contact` |
+| `purchase` | `Purchase`, with `value` and `currency` |
+| other | `trackCustom` with the same name |
+
+In the panel: Events Manager → the pixel → Settings → Automatic advanced matching
+stays **off**. It reads e-mails and telephones from the page's forms, and only the
+panel can turn it on or off.
+
+The 90 days of `_fbc` are in Meta's documentation. Those of `_fbp`, and the
+`multiFbc` entry of the browser's storage, are read in Meta's own script, which
+gives all three the same constant.
+
+Sources:
+[reference](https://developers.facebook.com/docs/meta-pixel/reference),
+[automatic configuration and policy](https://developers.facebook.com/docs/meta-pixel/advanced),
+[consent](https://developers.facebook.com/docs/meta-pixel/implementation/gdpr),
+[navigation without a load](https://developers.facebook.com/docs/meta-pixel/implementation/tag_spa),
+[one event from two sides](https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events),
+[cookies](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/fbp-and-fbc).

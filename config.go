@@ -52,6 +52,8 @@ type Config struct {
 	GoogleAnalyticsID string
 	// GoogleAds is the account and the conversions of Google Ads.
 	GoogleAds GoogleAds
+	// MetaPixelID is the Meta pixel's ID, all digits.
+	MetaPixelID string
 }
 
 const (
@@ -78,6 +80,7 @@ func FromEnv(get func(string) string) Config {
 	c := Config{BaseURL: env("APP_URL")}
 	c.GoogleAnalyticsID = env("GOOGLE_ANALYTICS_ID")
 	c.GoogleAds = GoogleAds{ID: env("GOOGLE_ADS_ID"), Labels: byEvent(env, "GOOGLE_ADS_LABEL")}
+	c.MetaPixelID = env("META_PIXEL_ID")
 	// destinations: environment
 	return c
 }

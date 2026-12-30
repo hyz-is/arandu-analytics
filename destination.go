@@ -72,5 +72,6 @@ type destination struct {
 var destinations = []destination{
 	googleAnalytics,
 	googleAds,
+	metaPixel,
 	// destinations: registry
 }
