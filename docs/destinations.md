@@ -214,3 +214,41 @@ Sources:
 [enhanced conversion tracking](https://www.linkedin.com/help/lms/answer/a423304),
 [Website Actions](https://www.linkedin.com/help/lms/answer/a1377941),
 [cookies](https://www.linkedin.com/legal/l/cookie-table).
+
+## Microsoft Clarity
+
+| | |
+| --- | --- |
+| Category | measurement. `ad_Storage` is always denied |
+| Code | `CLARITY_PROJECT_ID`: Clarity → the project → Settings → Setup |
+| Address | reads |
+| Loads | `https://www.clarity.ms/tag/<ID>` |
+| Collects by itself | clicks, scrolling, movement and the page's content. What is typed in a field is always masked |
+| Consent | `consentv2`, before the tag starts |
+| Stops | `consentv2` denied and `consent` false, which erases its cookies, then the page is loaded again |
+
+An event is told by its name, with no value. A navigation without a load is followed
+by the tag itself, as its published source shows.
+
+In the panel: Settings → Setup → cookies off by default, so nothing is stored until
+the package says the visitor accepted; Settings → Masking → Strict, or Balanced with
+`data-clarity-mask="true"` on what shows a person. Clarity is not for a site aimed at
+people under 18.
+
+Microsoft's page gives the names of the cookies and not how long they last, except
+for `MUID`, whose 13 months are in the page about Microsoft Ads. The list says so.
+Recordings are kept for 30 days and heat maps for 9 months. The country where they are
+kept is not published.
+
+The example of a policy in Microsoft's page has `'unsafe-inline'`, for the snippet it
+asks to paste. The package loads the tag from its own file and does not need it.
+
+Sources:
+[API](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-api),
+[consent](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2),
+[policy](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-csp),
+[cookies](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-cookies),
+[masking](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking),
+[how long data is kept](https://learn.microsoft.com/en-us/clarity/setup-and-installation/data-retention),
+[questions](https://learn.microsoft.com/en-us/clarity/faq),
+[navigation in the source](https://github.com/microsoft/clarity/blob/master/packages/clarity-js/src/core/history.ts).
