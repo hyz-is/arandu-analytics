@@ -269,7 +269,7 @@
 		}).join('');
 	}
 
-	var NAME = /^[a-z][a-z0-9_]{0,39}$/;
+	var NAME = /^[a-z]([a-z0-9_]{0,38}[a-z0-9])?$/;
 	var RESERVED = /^(ga_|google_|firebase_)|^(page_view|session_start|first_visit|user_engagement|conversion)$/;
 	var IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 

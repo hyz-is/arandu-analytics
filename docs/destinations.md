@@ -25,7 +25,7 @@ loaded on a page whose address had to be cleaned.
 | Loads | `https://www.googletagmanager.com/gtag/js` |
 | Consent | Consent Mode: everything denied, then `analytics_storage` granted. Google signals off |
 | Stops | `ga-disable-<ID>` and the storage denied, then the page is loaded again |
-| Counts once | a purchase, by `transaction_id` |
+| Counts once | no page says so: a purchase carries `transaction_id`, and the package tells each event once in a browser |
 
 | event | told as |
 | --- | --- |
@@ -252,3 +252,45 @@ Sources:
 [how long data is kept](https://learn.microsoft.com/en-us/clarity/setup-and-installation/data-retention),
 [questions](https://learn.microsoft.com/en-us/clarity/faq),
 [navigation in the source](https://github.com/microsoft/clarity/blob/master/packages/clarity-js/src/core/history.ts).
+
+## Microsoft Ads (UET)
+
+| | |
+| --- | --- |
+| Category | advertising |
+| Code | `MICROSOFT_UET_ID`: Microsoft Advertising → Conversions → UET tags → View tag → the `ti` number |
+| Address | reads |
+| Loads | `https://bat.bing.com/bat.js` |
+| Consent | `ad_storage` denied, then granted, before the tag starts |
+| Stops | `ad_storage` denied, its cookies are deleted and the page is loaded again |
+| Counts once | no page says so: a purchase carries `transaction_id`, and the package tells each event once in a browser |
+
+| Event | Told as |
+| --- | --- |
+| the first page | `pageLoad` |
+| each later page | `page_view` with `page_path` |
+| `sign_up` | `sign_up` |
+| `contact` | `generate_lead` |
+| `purchase` | `purchase` with `revenue_value`, `currency` and `transaction_id` |
+| the application's own | its name |
+
+An event only counts as a conversion after a goal is made for it: Conversions →
+Conversion goals → Event, with the action named as in the table.
+
+In the panel: enhanced conversions and the link between UET and Clarity stay **off**.
+The first sends e-mails and telephones, hashed.
+
+Microsoft's page about the policy lists `script-src` and `img-src`. `connect-src` is
+what the official script asks for. The duration of `MR` and `MSPTC` is not published.
+The data is kept for 390 days.
+
+Sources:
+[consent](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uet_consent),
+[policy](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uetv2csp),
+[cookies and questions](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uet_faq),
+[parameters](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uet_parameters_table),
+[value](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uetv2revenuevariables),
+[events](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uetv2customevent),
+[examples](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_uet_exampleeventsecommerce),
+[safeguards](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_conc_uettechnicalsafeguards),
+[where the tag is](https://learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_uetv2findtag).

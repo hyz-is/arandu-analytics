@@ -37,3 +37,4 @@ a release is corrected by another release and never by moving a tag.
   - The TikTok pixel.
   - LinkedIn's Insight Tag and its conversions.
   - Microsoft Clarity.
+  - Microsoft Advertising (UET).

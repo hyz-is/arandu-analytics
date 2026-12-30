@@ -55,7 +55,7 @@ type Event struct {
 }
 
 var (
-	eventName    = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
+	eventName    = regexp.MustCompile(`^[a-z]([a-z0-9_]{0,38}[a-z0-9])?$`)
 	eventID      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
 	currencyCode = regexp.MustCompile(`^[A-Z]{3}$`)
 )

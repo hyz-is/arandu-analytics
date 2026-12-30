@@ -65,6 +65,8 @@ type Config struct {
 	LinkedIn LinkedIn
 	// ClarityProjectID is Microsoft Clarity's project ID.
 	ClarityProjectID string
+	// MicrosoftUETID is Microsoft Advertising's UET tag ID.
+	MicrosoftUETID string
 }
 
 const (
@@ -97,6 +99,7 @@ func FromEnv(get func(string) string) Config {
 	c.TikTokPixelID = env("TIKTOK_PIXEL_ID")
 	c.LinkedIn = LinkedIn{PartnerID: env("LINKEDIN_PARTNER_ID"), Conversions: byEvent(env, "LINKEDIN_CONVERSION")}
 	c.ClarityProjectID = env("CLARITY_PROJECT_ID")
+	c.MicrosoftUETID = env("MICROSOFT_UET_ID")
 	// destinations: environment
 	return c
 }

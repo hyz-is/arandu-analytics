@@ -77,5 +77,6 @@ var destinations = []destination{
 	tiktokPixel,
 	linkedinInsight,
 	microsoftClarity,
+	microsoftUET,
 	// destinations: registry
 }
