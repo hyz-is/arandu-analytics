@@ -11,7 +11,7 @@ For every tool:
 - what it is told by the page's own words is in
   `assets/destinations/<key>.js`, and by the server's in `<key>.go`.
 
-The third column says how the tool gets the address of the page. *Told*: the
+The line *Address* says how the tool gets the address of the page. *Told*: the
 package gives it the clean one. *Reads*: the tag reads it by itself, so it is not
 loaded on a page whose address had to be cleaned.
 
@@ -25,7 +25,7 @@ loaded on a page whose address had to be cleaned.
 | Loads | `https://www.googletagmanager.com/gtag/js` |
 | Consent | Consent Mode: everything denied, then `analytics_storage` granted. Google signals off |
 | Stops | `ga-disable-<ID>` and the storage denied, then the page is loaded again |
-| Counts once | no page says so: a purchase carries `transaction_id`, and the package tells each event once in a browser |
+| Counts once | a purchase, by `transaction_id` |
 
 | event | told as |
 | --- | --- |
@@ -387,3 +387,23 @@ OpenAI takes an event up to 7 days after it happened.
 Sources:
 [Conversions API](https://developers.openai.com/ads/conversions-api),
 [the click](https://developers.openai.com/ads/conversions-api/preserve-click-ids).
+
+## Left out
+
+**Kwai.** Its pixel is not in this package. The
+[official document](https://docs.qingque.cn/d/home/eZQCNZ1wBFnEpQEAMmOhfoVwI), in
+Chinese, gives no command for consent, no list of origins for a policy and no list of
+cookies. The official script (`s1.kwai.net`) also looks for e-mails and telephones in
+the forms, in the page and in `dataLayer`, and sends them hashed, with no documented
+way to turn that off. Questions 2, 3, 4 and 6 of
+[adding a tool](adding-a-destination.md) have no answer. It comes in when Kwai
+documents them.
+
+**The older Hotjar tag** (`static.hotjar.com`). New accounts are not made there, and
+its help centre refuses automated reading, so its origins and cookies could not be
+checked. A site that has an old account can move it to Contentsquare.
+
+**Matching by person** (enhanced conversions, advanced matching, `setUserData`,
+`identify`). Every company here offers it, and none is used: it is the visitor's
+e-mail or telephone, hashed. If the setting is turned on in a company's panel, the
+company's own script may collect it, so each section says which one stays off.

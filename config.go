@@ -46,8 +46,7 @@ type Config struct {
 	Logger *slog.Logger
 
 	// The account codes, one tool each. Empty leaves the tool off.
-	//
-	// destinations: fields
+
 	// GoogleAnalyticsID is the measurement ID of Google Analytics 4: "G-…".
 	GoogleAnalyticsID string
 	// GoogleAds is the account and the conversions of Google Ads.
@@ -110,7 +109,6 @@ func FromEnv(get func(string) string) Config {
 	c.ContentsquareTagID = env("CONTENTSQUARE_TAG_ID")
 	c.OpenAIPixelID = env("OPENAI_ADS_PIXEL_ID")
 	c.OpenAIConversionsKey = Secret(env("OPENAI_ADS_CONVERSIONS_KEY"))
-	// destinations: environment
 	return c
 }
 

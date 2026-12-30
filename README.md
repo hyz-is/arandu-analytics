@@ -47,8 +47,7 @@ CLARITY_PROJECT_ID=abcdefghij
 MICROSOFT_UET_ID=12345678
 CONTENTSQUARE_TAG_ID=abcdef1234567
 OPENAI_ADS_PIXEL_ID=your-pixel-id
-OPENAI_ADS_CONVERSIONS_KEY=
-# destinations: environment
+OPENAI_ADS_CONVERSIONS_KEY=      # secret
 ```
 
 A code in the wrong format stops the application at boot, with the name of the

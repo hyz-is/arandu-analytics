@@ -82,5 +82,4 @@ var destinations = []destination{
 	contentsquare,
 	openAIAds,
 	openAIConversions,
-	// destinations: registry
 }

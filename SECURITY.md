@@ -32,6 +32,6 @@ Expect an acknowledgement within a few days.
 ## What is not
 
 - What a company does with what it receives. Each one's privacy policy is linked
-  in `docs/destinations.md`.
+  in the list `components.Tools` prints.
 - A setting in a tool's own panel that turns on what this package leaves off,
   such as automatic matching of e-mails. `docs/destinations.md` lists them.
