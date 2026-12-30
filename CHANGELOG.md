@@ -30,3 +30,4 @@ a release is corrected by another release and never by moving a tag.
 - `components.Tools` and `Analytics.Tools`: what is on, for the privacy policy.
 - Addresses without personal data, and no tool in the private area.
 - Destinations:
+  - Google Analytics 4, with Consent Mode.

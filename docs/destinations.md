@@ -14,3 +14,37 @@ For every tool:
 The third column says how the tool gets the address of the page. *Told*: the
 package gives it the clean one. *Reads*: the tag reads it by itself, so it is not
 loaded on a page whose address had to be cleaned.
+
+## Google Analytics 4
+
+| | |
+| --- | --- |
+| Category | measurement |
+| Code | `GOOGLE_ANALYTICS_ID`: Google Analytics → Admin → Data streams → the site's stream → Measurement ID, `G-…` |
+| Address | told (`page_location`, `page_referrer`) |
+| Loads | `https://www.googletagmanager.com/gtag/js` |
+| Consent | Consent Mode: everything denied, then `analytics_storage` granted. Google signals off |
+| Stops | `ga-disable-<ID>` and the storage denied, then the page is loaded again |
+| Counts once | a purchase, by `transaction_id` |
+
+| event | told as |
+| --- | --- |
+| page view | `page_view` |
+| `sign_up` | `sign_up` |
+| `contact` | `generate_lead` |
+| `purchase` | `purchase`, with `transaction_id`, `value`, `currency` and one item |
+| other | the same name |
+
+In the panel: Data streams → the stream → Enhanced measurement → Page views →
+turn off "Page changes based on browser history events". The package already tells
+each page, and with that setting on they are counted twice.
+
+Sources:
+[events](https://developers.google.com/analytics/devguides/collection/ga4/reference/events),
+[page views](https://developers.google.com/analytics/devguides/collection/ga4/views),
+[configuration](https://developers.google.com/analytics/devguides/collection/ga4/reference/config),
+[consent](https://developers.google.com/tag-platform/security/guides/consent),
+[turning it off](https://developers.google.com/tag-platform/security/guides/privacy),
+[policy](https://developers.google.com/tag-platform/security/guides/csp),
+[enhanced measurement](https://support.google.com/analytics/answer/9216061),
+[cookies](https://support.google.com/analytics/answer/11397207).

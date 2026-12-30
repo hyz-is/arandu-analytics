@@ -48,6 +48,8 @@ type Config struct {
 	// The account codes, one tool each. Empty leaves the tool off.
 	//
 	// destinations: fields
+	// GoogleAnalyticsID is the measurement ID of Google Analytics 4: "G-…".
+	GoogleAnalyticsID string
 }
 
 const (
@@ -72,6 +74,7 @@ func DefaultPrivatePaths() []string {
 func FromEnv(get func(string) string) Config {
 	env := func(name string) string { return strings.TrimSpace(get(name)) }
 	c := Config{BaseURL: env("APP_URL")}
+	c.GoogleAnalyticsID = env("GOOGLE_ANALYTICS_ID")
 	// destinations: environment
 	return c
 }

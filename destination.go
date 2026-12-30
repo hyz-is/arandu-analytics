@@ -70,5 +70,6 @@ type destination struct {
 
 // destinations is every tool, in the order they are listed to a visitor.
 var destinations = []destination{
+	googleAnalytics,
 	// destinations: registry
 }

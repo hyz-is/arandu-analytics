@@ -30,6 +30,7 @@ There is no table, no route and nothing to register.
 ```sh
 APP_URL=https://example.com
 # one tool per line; leave out the ones the product does not use
+GOOGLE_ANALYTICS_ID=G-XXXXXXXXXX
 # destinations: environment
 ```
 
