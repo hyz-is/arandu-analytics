@@ -482,7 +482,9 @@
 		// define registers one tool's part: load(options, {choice, page}),
 		// page(page, first), event(event), consent(choice), stop(), and
 		// readsAddress for a tool that cannot be told a clean address.
-		define: function (key, adapter) { adapters[key] = adapter; },
+		// The first one stands: a navigation without a load runs this file again,
+		// and the tool that is loaded has its settings in the first.
+		define: function (key, adapter) { if (!adapters[key]) adapters[key] = adapter; },
 		// script asks for a tool's own file, from the origin its policy allows.
 		script: function (src, done) {
 			var tag = document.createElement('script');
@@ -527,5 +529,12 @@
 		});
 		return true;
 	}
-	if (!register()) document.addEventListener('DOMContentLoaded', register, { once: true });
+
+	// begin is the last line of the file, after every tool's part: the question
+	// is mounted the moment it is defined, and an event the server left would
+	// find no tool to go to.
+	root.analytics.begin = function () {
+		root.analytics.begin = function () {}; // the file runs again with each swap
+		if (!register()) document.addEventListener('DOMContentLoaded', register, { once: true });
+	};
 })();

@@ -36,6 +36,9 @@ var openAIAds = destination{
 		Cookies: []Cookie{
 			{Name: "__oppref", Duration: "30 dias"},
 			{Name: "__obref", Duration: "365 dias"},
+			{Name: "__oaiq_consent", Duration: "30 dias"},
+			{Name: "oaiq_consent", Duration: NotPublished},
+			{Name: "oaiq_cs:*", Duration: "a visita"},
 		},
 		PrivacyURL: "https://openai.com/policies/row-privacy-policy/",
 	},

@@ -63,7 +63,8 @@ const VERSION = '0a1b2c3d';
 //   tools                  the tools of props, [{key, category, options, cookies}]
 //   session, local         entries of the two storages
 //   documentURL            what this document was loaded from, when not url
-//   mount                  false leaves the question out
+//   mount                  false leaves the question out, and 'defined' mounts
+//                          it as it is defined, as a page already read does
 function page(given = {}) {
   const env = { scripts: [], reloads: 0, assigned: [], errors: [], definitions: {}, actions: {}, jar: new Map(), written: [] };
   const url = new URL(given.url || 'https://site.example/');
@@ -101,11 +102,12 @@ function page(given = {}) {
   });
   window.window = window;
   window.arandu = { ui: {
-    define: (name, hooks) => { env.definitions[name] = hooks; },
+    define: (name, hooks) => {
+      env.definitions[name] = hooks;
+      if (given.mount === 'defined' && name === 'analytics-consent') env.mount();
+    },
     action: (name, fn) => { env.actions[name] = fn; },
   } };
-
-  vm.runInContext(source, vm.createContext(window));
 
   const categories = ['measurement', 'advertising'].filter((name) => tools.some((tool) => tool.category === name));
   env.props = {
@@ -114,7 +116,6 @@ function page(given = {}) {
   };
   env.document = document;
   env.window = window;
-  env.api = window.arandu.analytics;
   env.consentCookie = () => env.jar.get('cookie_consent') || '';
   env.idle = () => idle.splice(0).forEach((fn) => fn());
   env.mount = () => {
@@ -141,7 +142,11 @@ function page(given = {}) {
   // at moves the address without a navigation, as the browser's back does.
   env.at = (to) => { url.href = new URL(to, url.href).href; };
   env.srcs = () => env.scripts.map((tag) => tag.src);
-  if (given.mount !== false) env.mount();
+  vm.runInContext(source, vm.createContext(window));
+  env.api = window.arandu.analytics;
+  if (given.mount === undefined) env.mount();
+  // again is a navigation that swapped the script's own tag: it runs once more.
+  env.again = () => vm.runInContext(source, window);
   return env;
 }
 

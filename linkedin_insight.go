@@ -31,6 +31,7 @@ var linkedinInsight = destination{
 			{Name: "oribili_user_guid", Duration: "1 ano"},
 			{Name: "oribi_cookie_test", Duration: "a visita"},
 			{Name: "ar_debug", Duration: "a visita"},
+			{Name: "li_adsId", Duration: NotPublished},
 			{Name: "li_sugr", Duration: "90 dias", ThirdParty: true},
 			{Name: "bcookie", Duration: "1 ano", ThirdParty: true},
 			{Name: "lidc", Duration: "24 horas", ThirdParty: true},

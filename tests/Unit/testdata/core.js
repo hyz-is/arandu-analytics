@@ -20,7 +20,7 @@ function site(given = {}) {
     event: (event) => env.told.push([key, 'event', event.name, event.id, event.value]),
     stop: () => env.told.push([key, 'stop']),
   }, extra));
-  tool('probe');
+  tool('probe', given.probe);
   tool('reader', { readsAddress: true });
   env.of = (key, what) => env.told.filter((call) => call[0] === key && (!what || call[1] === what));
   if (given.mount !== false) env.mount();
@@ -221,6 +221,28 @@ const scenarios = {
     assert.equal(env.of('reader', 'event').length, 1);
     assert.equal(env.of('probe', 'event').length, 1);
   },
+  'running the file again, as a swap of the page does, changes nothing'() {
+    const env = page({
+      tools: [{ key: 'linkedin_insight', category: 'advertising', options: { id: '123456', conversions: { contact: '7890123' } }, cookies: [] }],
+      choice: 'm0.a1', mount: 'defined',
+    });
+    env.idle();
+    env.navigate('/planos');
+    env.again();
+    env.api.track({ name: 'contact', id: 'c1' });
+    assert.equal(env.scripts.length, 1);
+    const last = Array.from(env.window.lintrk.q).pop();
+    assert.equal(last[1].conversion_id, 7890123);
+  },
+  'an event the server left is told by a page whose question is mounted as it is defined'() {
+    const event = eventCookie({ name: 'purchase', id: 'P1', amount: 4990, currency: 'BRL', order: 'P1', item: 'Plano' });
+    const env = page({
+      tools: [{ key: 'openai_ads', category: 'advertising', options: { id: 'pixel_1' }, cookies: [] }],
+      choice: 'm0.a1', mount: 'defined', cookies: { analytics_event_1: event },
+    });
+    const told = Array.from(env.window.oaiq.q, (call) => Array.from(call)).filter((call) => call[0] === 'measure').map((call) => call[1]);
+    assert.deepEqual(told, ['page_viewed', 'order_created']);
+  },
   'the server tells the browser of an event through a cookie, read once'() {
     const env = site({ choice: 'm1.a1', cookies: { analytics_event_1: eventCookie({ name: 'purchase', id: 'P1', amount: 4990, currency: 'BRL', order: 'P1', item: 'Plano Destaque à vista' }) } });
     assert.deepEqual(env.of('probe', 'event'), [['probe', 'event', 'purchase', 'P1', 49.9]]);
@@ -296,8 +318,7 @@ const scenarios = {
     assert.deepEqual(env.told, []);
   },
   'a tool that throws does not take the others with it'() {
-    const env = site({ choice: 'm1.a1' });
-    env.api.define('probe', { load() { throw new Error('broken'); } });
+    const env = site({ choice: 'm1.a1', probe: { load() { throw new Error('broken'); } } });
     env.idle();
     assert.equal(env.of('reader', 'load').length, 1);
     assert.equal(env.errors.length, 1);

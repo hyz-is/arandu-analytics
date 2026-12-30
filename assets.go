@@ -43,6 +43,7 @@ func Script() []byte {
 			out.Write(asset("assets/destinations/" + entry.Name()))
 		}
 	}
+	out.WriteString("\nwindow.arandu.analytics.begin();\n")
 	return []byte(out.String())
 }
 

@@ -15,6 +15,11 @@ The line *Address* says how the tool gets the address of the page. *Told*: the
 package gives it the clean one. *Reads*: the tag reads it by itself, so it is not
 loaded on a page whose address had to be cleaned.
 
+The list of cookies is the company's own page and, beside it, what its script was
+seen to write in a browser on 2026-12-30: `li_adsId`, `__oaiq_consent`,
+`oaiq_consent`, `oaiq_cs:*` and TikTok's `tt_*` are in no page this package could
+read, and they are in the list because a withdrawal has to delete them too.
+
 ## Google Analytics 4
 
 | | |
