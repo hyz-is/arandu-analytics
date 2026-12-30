@@ -1,239 +1,163 @@
-<p align="center">
-  <img src=".github/logo.svg" alt="Arandu" width="180">
-</p>
-
 # Arandu Analytics
 
-An Arandu package. It registers its own routes, owns its own table, and decides
-for itself who may reach either.
+Measurement and advertising tools for an [Arandu](https://arandu.io)
+application, behind one question to the visitor and one small set of events.
+
+- **One code turns a tool on.** Without it the tool does not exist: it is not
+  asked about, not in the policy and not in the privacy policy's list.
+- **Nothing loads before the visitor accepts**, by category: measurement and
+  advertising. Refusing is as easy as accepting, and changing one's mind is one
+  click. A new tool asks again.
+- **No personal data leaves.** An event has no field for an e-mail, a telephone,
+  a CPF or a name; an address that carries one is cleaned; the private area is
+  excluded.
+- **The Content-Security-Policy stays strict.** The origins of the tools that are
+  on are added, and never `'unsafe-inline'` or `'unsafe-eval'`.
+
+What each tool receives, writes and asks for, with the official source of every
+fact, is in [docs/destinations.md](docs/destinations.md).
 
 ## Install
 
-```bash
+```sh
 go get github.com/hyz-is/arandu-analytics
 ```
 
-## Wire it
+There is no table, no route and nothing to register.
 
-An Arandu application registers a module explicitly. There is no service
-provider, no container and no discovery, so these are the lines to paste into
-`bootstrap/app.go`, and the views add one import below.
+## 1. The codes
 
-The import, with the other module imports:
+```sh
+APP_URL=https://example.com
+# one tool per line; leave out the ones the product does not use
+# destinations: environment
+```
+
+A code in the wrong format stops the application at boot, with the name of the
+field.
+
+## 2. Build it, once
+
+In `bootstrap/app.go`, with the application's other services:
 
 ```go
-import (
-	analytics "github.com/hyz-is/arandu-analytics"
-)
+cfg := analytics.FromEnv(os.Getenv)
+cfg.PrivatePaths = []string{"/anunciante"}       // added to DefaultPrivatePaths
+cfg.PublicPaths = []string{"/criar-conta/pronto"} // an exception under one of them
+cfg.AllowedParameters = []string{"categoria"}     // the site's own, safe to tell
+
+tools, err := analytics.New(cfg)
+if err != nil {
+	return nil, err
+}
 ```
 
-The construction, in `App`, once `NewAppServiceProvider` has returned. `New`
-refuses a wiring that cannot work and `Configure` has no way to return that
-error, so the module is built where the error can leave; the database and the
-session store are the ones the framework built from the configuration:
+`tools.Headers()` goes with the application's global middleware. It adds to the
+policy on every page outside the private area, and leaves the private area's
+alone.
+
+While shutting down, `tools.Close(ctx)` waits for the events still being sent.
+
+## 3. Ask, once
+
+At the end of the layout's body, on every page, the private area included:
+
+```
+{!! components.Consent(components.ConsentProps{Analytics: .Analytics, PolicyURL: "/privacidade#cookies"}) !!}
+```
+
+and, in the footer, the way back to the question:
+
+```html
+<button type="button" data-kyse-on-click="cookie-preferences">Preferências de cookies</button>
+```
+
+It draws nothing while no tool is on. The words are in `ConsentCopy`, in
+Portuguese by default, and the colours are the project's own tokens.
+
+## 4. Say what happened
+
+From the handler where it happened, before the answer is written:
 
 ```go
-	analyticsModule, err := analytics.New(analytics.Config{}, drivers.DB, drivers.Sessions)
-	if err != nil {
-		_ = drivers.Close()
-		return nil, err
-	}
+err := tools.Track(w, r, analytics.Event{Name: analytics.SignUp})
+
+err = tools.Track(w, r, analytics.Event{
+	Name: analytics.Purchase, Order: "PED-1042", Item: "Plano Destaque",
+	Amount: 4990, Currency: "BRL", // in the smallest unit: R$ 49,90
+})
 ```
 
-And the registration, in the `WithProviders(...)` chain the builder is made of:
+`Track` tells the conversions APIs from the server, in the background, and leaves
+the event for the browser's tools in a cookie the next page reads. It survives a
+redirect, and one that lands in the private area waits for the next public page.
+The browser and the server send the same ID, so the platforms count one event.
+
+For what only the page knows, such as a click on WhatsApp:
+
+```html
+<a href="https://wa.me/…" data-kyse-on-click="analytics-event" data-event="contact">WhatsApp</a>
+```
+
+or `arandu.analytics.track({ name: "contact" })` from a script, or
+`components.Event` drawn in the page.
+
+| event | when |
+| --- | --- |
+| `sign_up` | an account was created |
+| `contact` | somebody got in touch: a form, a telephone, WhatsApp |
+| `purchase` | a payment was confirmed; needs `Order`, `Item` and `Currency` |
+| any other name | the application's own, for the tools that document one |
+
+A page view is told by itself, YPY's navigation without a load included.
+
+### A payment confirmed later
+
+A webhook is not the visitor's request, so it has no cookie to read. Keep the
+visitor with the order and hand it back:
 
 ```go
-	return Configure(cfg, drivers, app).
-		WithProviders(analyticsModule).
-		WithVersion(version, commit).
-		Create()
+visitor, ok := tools.Visitor(r)       // at the checkout; false if not accepted
+// … store visitor as JSON with the order, and delete it with the payment …
+err := tools.Report(visitor, analytics.Event{Name: analytics.Purchase, …})
 ```
 
-Then, once, before the application serves:
+`Report` retries in memory. An application that cannot lose one across a restart
+calls `Deliveries` and, from its own queue's job, `Deliver`: an error that wraps
+`analytics.ErrRejected` is final, any other is worth another attempt.
 
-```bash
-aru migrate
-```
-
-This package owns a table, which is why the migration step is not optional and
-why `arandu.mod.toml` says `migrations = true`.
-
-## Publish the views
-
-This package carries the markup of its own pages and hands it over instead of
-rendering it from the inside, because a page you cannot edit is a page that says
-the wrong thing in your product.
-
-Look at what would be written, then write it:
-
-```bash
-aru vendor:publish --tag=view
-aru vendor:publish --tag=view --apply
-```
-
-Nothing is written without `--apply`. The preview lists every file as `create`,
-`update`, `unchanged` or `conflict`, and running the command a second time
-writes nothing. A file changed outside its `arandu:begin custom` markers is
-reported as a conflict and left alone; `--force` publishes over one, and even
-then what is inside the markers is carried forward.
-
-The files land under `resources/views/modules/analytics/`, and from that point
-they are yours. Nothing of this package is compiled beside them, so no view name
-is registered twice and no rule has to decide which of two files won — the
-consequence being that a view of this package that changes later does not reach
-a project that already published it.
-
-Two steps are left to you, and they are left to you because a command that
-edited `bootstrap/app.go` behind your back is a command whose output nobody can
-explain. Compile what was written:
-
-```bash
-aru view:build
-```
-
-and import the directory it wrote into, with the other imports:
-
-```go
-	_ "your/module/path/storage/framework/views/modules/analytics"
-```
-
-Without that import the views are not in the binary, and the module refuses to
-boot rather than answering the first request that reaches one of them with a
-500. The refusal names the view, the command and the import.
-
-## Configuration
-
-| field | required | meaning |
-| --- | --- | --- |
-| `Prefix` | no | where the routes are mounted. Defaults to `/analytics`. |
-| `PageSize` | no | how many records one page answers with. Defaults to 25, refused above 200. |
-
-The zero `Config{}` is a valid configuration. There is no tenant to set: every
-route needs a session, and the tenant of every statement is the one on the
-Grant of whoever is signed in.
-
-`New` returns an error rather than starting half-wired, so a setting that
-cannot work fails where it is written instead of on the first request that
-needed it.
-
-## Routes
-
-| method | path | name |
-| --- | --- | --- |
-| `GET` | `/analytics` | `analytics.index` |
-| `GET` | `/analytics/{id}` | `analytics.show` |
-| `POST` | `/analytics` | `analytics.store` |
-
-Every one of them sits behind `RequireAuth`: a visitor with no session is sent
-to `/auth/login`, and the handler of a request that has one reads who is asking
-with `ctx.User()`. Behind the guard, every route is refused until the policy is
-opened. That is the state the package ships in, and it is deliberate.
-
-A handler returns the error the service returned, and the router answers it: a
-policy refusal is 403, a record that is not there is 404, and a rejected input
-goes back where it came from with the messages in the flash. A request that asks
-for JSON gets the same statuses as `application/problem+json` documents, and a
-rejected input as a 422 with the messages keyed by field. No handler maps an
-error to a status itself.
-
-## Open the policy
-
-`policy.go` denies every action and has no branch that allows one. Open what
-this package needs, one action at a time, inside the custom block:
-
-```go
-	// arandu:begin custom
-	if a == AnalyticsView && (s.ID == record.ID || s.HasRole("admin")) {
-		return nil
-	}
-	// arandu:end custom
-```
-
-What is not written there stays closed, including every action added later.
-
-## The data path
-
-`Analytics` embeds `model.Model`, and `analyticsTable`, beside it in `model.go`,
-declares its table once. `aru model:build` generates `AnalyticsQuery.go` from
-it: `Analyticss(db)`, which starts a `*AnalyticsQuery`, and `AnalyticsCollection`.
-The file is committed and never edited by hand; regenerate it after changing
-the entity, and `aru model:build --check` fails when it is out of date.
-
-`AnalyticsService` owns `*data.DB` and follows
-`validate -> security.Authorize -> Grant -> Model terminal`; handlers never hold
-the database or start a query. Every query starts at `Analyticss(s.db)`: the
-constructor returns one mutable query, so a second chain begun from a value held
-in a variable would carry the clauses of the first.
-
-Create builds the row with `Analyticss(s.db).New()` and writes `TenantID` from
-`data.Tenant(g)`. Find authorizes before reading and again against the row it
-found. List authorizes before building its scoped, allowlisted query. The table
-keeps its default `tenant_id` scope on every terminal.
-
-Terminals return `*Analytics` and `[]*Analytics`. Keep those pointers: a copy of a
-row keeps the model of the original, and the model refuses to write through it
-with `model.ErrUnwired`. `Resource` and `Collection` are explicit response
-snapshots and do not expose tenant or Model internals.
-
-The rules of the entity itself — an invariant, a derived value, a transition
-such as `Rename` guarded by `CanRename` — go in the custom block of `model.go`,
-as pure methods: no database, no network, no clock read inside, no Grant. The
-service orchestrates: it validates, authorizes, calls those rules and saves
-with the Grant.
-
-There is no CRUD Repository. Add one only for a complex query, read model,
-report, export or raw SQL contract that the generated query cannot express.
-
-## Layout
+## 5. Say it in the privacy policy
 
 ```
-module.go         registration, routes, handlers and migrations
-config.go         what the application passes in
-model.go          the entity, its table and its own rules, and what it may answer with
-AnalyticsQuery.go  the query aru model:build generates from model.go
-policy.go         who may do what
-service.go        the use cases, and Model access after authorization
-views.go          the files the application takes ownership of
+{!! components.Tools(components.ToolsProps{Analytics: .Analytics}) !!}
 ```
 
-## What is already correct, and has to stay that way
+Every tool that is on, with what it is for, what it receives, the company, the
+country and each cookie with its duration. `tools.Tools()` is the same list as
+data. A policy drawn from it cannot name a tool that does not run.
 
-**The policy denies everything.** There is no permit-all branch to delete
-later. The Service calls `security.Authorize` before its first `Analyticss(db)`
-reach, and every Model terminal requires the Grant that call produced.
+## What the module decides about addresses
 
-**Authorization precedes the Model.** The package audit checks that order in
-every exported Service method. A Model terminal enforces tenant scope; the
-preceding Policy call decides whether the action itself is allowed.
+The tools want the address of the page, and an address can carry a person. Only
+advertising parameters (`utm_*`, `gclid`, `fbclid` and the like), `page` and
+`pagina`, and the names in `AllowedParameters` are kept. A part of the path that
+reads as an e-mail, a CPF or a telephone becomes a hyphen.
 
-**The tenant comes from `data.Tenant(g)`.** Never from the path, the body, the
-query string or a header. The value on the Grant came from the session; a value
-that arrived with the request is a value the caller chose.
+Some tools read the address by themselves and cannot be told a clean one. Those
+are not loaded on a page whose address had to be cleaned; an event of that page
+waits for the next one. When a boosted navigation would take a loaded tool to
+such an address, or into the private area, the browser loads the page instead.
 
-**Who is asking comes from the guard.** `RequireAuth` loads the session once and
-puts the subject on the request; nothing in the module loads it again.
+## Testing
 
-**`arandu.mod.toml` declares what the package does** — network, filesystem,
-exec, migrations — and the suite compares the declaration against what the code
-*calls*, not against what it imports: `net/http` is imported by everything with
-a route and says nothing. A package that says it makes no outbound calls and
-then opens one fails its own tests, and that is the only place the comparison
-happens. `aru doctor` audits the application it is run inside and never loads a
-dependency, so nothing audits an installed package except the package itself.
-
-## Tests
-
-```bash
-go test -race ./...
+```sh
+GOWORK=off go test -race ./...
 ```
 
-The denial suite constructs the Service with a nil database, so even building
-`Analyticss(nil)` would panic. The structural twin reads the allowed path and
-rejects any Service method that reaches the Model before `Authorize`, and any
-handler that loads the session or picks a status itself. The route tests drive
-the module with no session, with a signed-in subject and with a rejected input,
-on that same handle over no database.
+No test calls a platform. The page's script runs in Node against a stand-in for
+the page (`tests/Unit/testdata`); the test is skipped where `node` is not
+installed, and fails there when `CI` is set.
 
 ## Licence
 
-MIT. See [LICENSE.md](LICENSE.md). Copyright HYZIS.
+MIT. See [LICENSE.md](LICENSE.md).

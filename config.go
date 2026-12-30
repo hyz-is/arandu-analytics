@@ -1,98 +1,136 @@
 package analytics
 
 import (
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
 )
 
-// The defaults for the optional settings. They are constants rather than
-// literals inside Config.withDefaults, so the value a reader finds here is the
-// value the package uses.
-const (
-	// DefaultPrefix is where the routes are mounted when Config leaves Prefix
-	// empty.
-	DefaultPrefix = "/analytics"
-	// DefaultPageSize is how many records one page answers with when Config
-	// leaves PageSize at zero.
-	DefaultPageSize = 25
-	// MaxPageSize is the ceiling PageSize is refused above. A page nobody
-	// bounded is a page that reads the whole table on the day the table is
-	// large.
-	MaxPageSize = 200
-)
-
-// Config is what the application passes when it wires this package.
-//
-// A typed struct rather than a map: a misspelled key in a map is a setting that
-// silently keeps its default, and the failure shows up as behaviour nobody
-// asked for rather than as an error. Here a field that does not exist does not
-// compile.
-//
-// It names no tenant, and that is deliberate. Every route sits behind
-// RequireAuth, so the tenant of every statement is the one the Grant carries,
-// from the session of whoever is asking; a tenant written here would be a
-// second place for one to come from. The zero value is a valid configuration.
+// Config is the account codes of the tools and the rules of the site. The zero
+// value is valid and turns everything off.
 type Config struct {
-	// Prefix is the path the routes are mounted under. Empty means
-	// DefaultPrefix.
-	Prefix string
+	// BaseURL is the site's own origin, "https://example.com". It is required
+	// when a conversions API is on, because the page an event happened on is
+	// part of what those APIs ask for and the Host header is written by
+	// whoever sent the request.
+	BaseURL string
 
-	// PageSize is how many records one page answers with. Zero means
-	// DefaultPageSize, and anything above MaxPageSize is refused rather than
-	// clamped: a number somebody wrote and did not get is worse than a number
-	// somebody wrote and was told about.
-	PageSize int
+	// CookieName is the cookie the choice is kept in. Empty is
+	// DefaultCookieName.
+	CookieName string
+	// ConsentDays is how long the choice is kept before it is asked again.
+	// Zero is DefaultConsentDays; the most is 365.
+	ConsentDays int
+
+	// PrivatePaths are the addresses, and everything under them, where no tool
+	// runs: the signed-in area, the administration, the password and code
+	// screens. They are added to DefaultPrivatePaths.
+	PrivatePaths []string
+	// PublicPaths are exceptions under a private path, for a page that shows
+	// nothing personal and has to be measured, such as "/criar-conta/pronto".
+	PublicPaths []string
+	// AllowedParameters are the query parameters of the site's own addresses
+	// that may be told to a tool, such as "categoria". Advertising parameters
+	// and page numbers are always allowed; any other parameter is removed.
+	AllowedParameters []string
+
+	// Client sends the conversions APIs' requests. Nil is a client with a 15
+	// second timeout. Redirects are never followed, whatever it says.
+	Client *http.Client
+	// Logger receives the deliveries that failed, by tool, event name and
+	// status. Nil is slog.Default().
+	Logger *slog.Logger
+
+	// The account codes, one tool each. Empty leaves the tool off.
+	//
+	// destinations: fields
 }
 
-// Validate reports what the configuration cannot be used with.
-//
-// It is called by New, so an application with a setting that cannot work fails
-// where it is wired rather than on the first request that needed it.
-func (c Config) Validate() error {
-	if c.Prefix != "" && c.Prefix[0] != '/' {
-		return fmt.Errorf("analytics: Config.Prefix is %q and has to start with /", c.Prefix)
+const (
+	// DefaultCookieName is the cookie the choice is kept in.
+	DefaultCookieName = "cookie_consent"
+	// DefaultConsentDays is how long a choice is kept.
+	DefaultConsentDays = 180
+)
+
+// DefaultPrivatePaths are the addresses no tool runs on, with everything under
+// them. "/conta" covers "/conta" and "/conta/senha", and not "/contato".
+func DefaultPrivatePaths() []string {
+	return []string{
+		"/painel", "/conta", "/minha-conta", "/admin", "/dashboard", "/account", "/settings",
+		"/acessar-conta", "/criar-conta", "/recuperar-senha", "/confirmar-senha", "/sair",
+		"/auth", "/login", "/register", "/logout", "/password", "/forgot-password", "/reset-password",
 	}
-	if c.Prefix != "" {
-		if err := validateRoutePrefix(c.Prefix); err != nil {
-			return err
-		}
-	}
-	if c.PageSize < 0 || c.PageSize > MaxPageSize {
-		return fmt.Errorf("analytics: Config.PageSize is %d, and has to be between 0 and %d, where 0 means %d", c.PageSize, MaxPageSize, DefaultPageSize)
-	}
-	return nil
 }
 
-// validateRoutePrefix asks the standard library to parse the exact patterns
-// the module will register. Its parser is not exported and reports invalid
-// patterns by panic, so the throwaway mux turns that boot-time panic into the
-// configuration error New promises.
-func validateRoutePrefix(prefix string) (err error) {
-	defer func() {
-		if recovered := recover(); recovered != nil {
-			err = fmt.Errorf("analytics: Config.Prefix %q cannot be registered as a route path", prefix)
-		}
-	}()
-
-	handler := http.NotFoundHandler()
-	mux := http.NewServeMux()
-	mux.Handle(http.MethodGet+" "+prefix, handler)
-	mux.Handle(http.MethodGet+" "+prefix+"/{id}", handler)
-	mux.Handle(http.MethodPost+" "+prefix, handler)
-	return nil
-}
-
-// withDefaults returns the configuration with the optional fields filled in.
-//
-// It runs after Validate and never before: filling a default in first would
-// hide the value somebody actually wrote from the check that would have refused
-// it.
-func (c Config) withDefaults() Config {
-	if c.Prefix == "" {
-		c.Prefix = DefaultPrefix
-	}
-	if c.PageSize == 0 {
-		c.PageSize = DefaultPageSize
-	}
+// FromEnv reads the account codes from the variables named in the README. get
+// is os.Getenv, or the application's own reader.
+func FromEnv(get func(string) string) Config {
+	env := func(name string) string { return strings.TrimSpace(get(name)) }
+	c := Config{BaseURL: env("APP_URL")}
+	// destinations: environment
 	return c
+}
+
+// byEvent reads one variable per product event: prefix_SIGN_UP,
+// prefix_CONTACT and prefix_PURCHASE. The ones that are empty are left out.
+func byEvent(env func(string) string, prefix string) map[string]string {
+	out := map[string]string{}
+	for _, name := range []string{SignUp, Contact, Purchase} {
+		if value := env(prefix + "_" + strings.ToUpper(name)); value != "" {
+			out[name] = value
+		}
+	}
+	return out
+}
+
+var (
+	cookieName    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	parameterName = regexp.MustCompile(`^[A-Za-z0-9_.\[\]-]{1,64}$`)
+)
+
+// check reports everything wrong with the settings that are not an account
+// code.
+func (c Config) check() []error {
+	var errs []error
+	if !cookieName.MatchString(c.CookieName) {
+		errs = append(errs, fmt.Errorf("CookieName %q is not a cookie name", c.CookieName))
+	}
+	if c.ConsentDays < 1 || c.ConsentDays > 365 {
+		errs = append(errs, fmt.Errorf("ConsentDays is %d, want 1 to 365", c.ConsentDays))
+	}
+	for _, path := range append(append([]string{}, c.PrivatePaths...), c.PublicPaths...) {
+		if !strings.HasPrefix(path, "/") || strings.ContainsAny(path, "?#*") {
+			errs = append(errs, fmt.Errorf("path %q has to start with / and carry no ?, # or *", path))
+		}
+	}
+	for _, name := range c.AllowedParameters {
+		if !parameterName.MatchString(name) {
+			errs = append(errs, fmt.Errorf("AllowedParameters has %q, which is not a parameter name", name))
+		}
+	}
+	if c.BaseURL != "" {
+		if _, err := origin(c.BaseURL); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errs
+}
+
+// origin is the scheme and host of an address of the site.
+func origin(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil {
+		return "", errors.New("BaseURL has to be the site's origin, such as https://example.com")
+	}
+	return u.Scheme + "://" + u.Host, nil
+}
+
+// malformed is the error of a code that is not in the format its tool gives.
+func malformed(field, value, want string) error {
+	return fmt.Errorf("%s %q is not %s", field, value, want)
 }

@@ -1,0 +1,23 @@
+[
+  {"raw": "/", "address": "/", "clean": true},
+  {"raw": "/planos", "address": "/planos", "clean": true},
+  {"raw": "/chaveiro/sao-paulo?pagina=2", "address": "/chaveiro/sao-paulo?pagina=2", "clean": true},
+  {"raw": "/planos?categoria=chaveiro", "address": "/planos?categoria=chaveiro", "clean": true},
+  {"raw": "/planos?categoria=11988887777", "address": "/planos", "clean": false},
+  {"raw": "/?utm_source=google&utm_medium=cpc&gad_campaignid=12345678901&gclid=Cj0KCQ", "address": "/?utm_source=google&utm_medium=cpc&gad_campaignid=12345678901&gclid=Cj0KCQ", "clean": true},
+  {"raw": "/?utm_content=maria%40x.com", "address": "/", "clean": false},
+  {"raw": "/?utm_term=123.456.789-09", "address": "/", "clean": false},
+  {"raw": "/busca?q=chaveiro", "address": "/busca", "clean": false},
+  {"raw": "/busca?token=abc&fbclid=IwAR", "address": "/busca?fbclid=IwAR", "clean": false},
+  {"raw": "/convite/maria@x.com", "address": "/convite/-", "clean": false},
+  {"raw": "/convite/maria%40x.com/aceitar", "address": "/convite/-/aceitar", "clean": false},
+  {"raw": "/p/123.456.789-09", "address": "/p/-", "clean": false},
+  {"raw": "/p/12345678909", "address": "/p/-", "clean": false},
+  {"raw": "/whatsapp/+55(11)98888-7777", "address": "/whatsapp/-", "clean": false},
+  {"raw": "/empresa/12345678000190", "address": "/empresa/12345678000190", "clean": true},
+  {"raw": "/anuncio/2026-12-30-chaveiro", "address": "/anuncio/2026-12-30-chaveiro", "clean": true},
+  {"raw": "/arquivo/a1234567890b", "address": "/arquivo/a1234567890b", "clean": true},
+  {"raw": "/planos#precos", "address": "/planos", "clean": true},
+  {"raw": "/planos#access_token=abc", "address": "/planos", "clean": false},
+  {"raw": "/planos?%zz=1", "address": "/planos", "clean": false}
+]

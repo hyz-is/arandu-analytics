@@ -10,3 +10,23 @@ a release is corrected by another release and never by moving a tag.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
+### Added
+
+- `New` and `FromEnv`: one code per tool, checked at boot. A tool without a code
+  does not exist for the visitor, the policy or the privacy policy.
+- `components.Consent`: the question by category, with refusing as easy as
+  accepting, a way back through the `cookie-preferences` action, and a new
+  question when the list of tools changes.
+- `Headers`: the origins of the tools that are on, added to the
+  Content-Security-Policy outside the private area. No `'unsafe-inline'` and no
+  `'unsafe-eval'`.
+- `Track`, `components.Event`, the `analytics-event` action and
+  `arandu.analytics.track`: `sign_up`, `contact`, `purchase` and the application's
+  own events, translated to each tool, with one ID for the browser and the server.
+- `Visitor`, `Report`, `Deliveries` and `Deliver`: the conversions APIs, from the
+  request, from a webhook or from the application's own queue.
+- `components.Tools` and `Analytics.Tools`: what is on, for the privacy policy.
+- Addresses without personal data, and no tool in the private area.
+- Destinations:

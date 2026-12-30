@@ -12,34 +12,26 @@ Report it privately, through GitHub's advisory form:
 
 <https://github.com/hyz-is/arandu-analytics/security/advisories/new>
 
-Do not open a public issue and do not describe the problem in a pull request.
-A report that arrives in public is a report every reader of this repository can
-act on before there is a release to upgrade to.
+or to <ajuda@hyz.is>. Do not open a public issue and do not describe the problem
+in a pull request.
 
-Include what you need to reproduce it: the version, the wiring, and the request
-or call that triggers it.
-
-Expect an acknowledgement within a few days. If the report is confirmed, the
-fix, the release and the advisory are published together, and you are credited
-unless you ask not to be.
+Include the version, the wiring, and the page or the request that triggers it.
+Expect an acknowledgement within a few days.
 
 ## What is in scope
 
-Anything that lets a caller reach data a policy did not authorize. In
-particular:
-
-- a path from a handler to a Model or database handle that does not pass through
-  the Service and its Policy;
-- a route reachable without `RequireAuth`, or a handler that takes who is
-  asking from anywhere but the subject the guard put on the request;
-- a Model terminal reached before `security.Authorize`;
-- a query whose tenant scope is disabled, or a tenant taken from anywhere but
-  `data.Tenant(g)`;
-- a `Grant` that can be produced without a policy returning nil;
-- a field reaching a response that `Resource` does not list.
+- a request to a third party, or a cookie of one, before the visitor accepted its
+  category, or after they refused it;
+- an e-mail, a telephone, a CPF, a name or the content of a form reaching a tool,
+  in any form, hashed included;
+- a tool running in the private area;
+- a conversions key in a page, a log, an error or a `Delivery`;
+- the policy gaining `'unsafe-inline'`, `'unsafe-eval'` or an origin of a tool that
+  is not on.
 
 ## What is not
 
-- A vulnerability in the framework itself. Report that to the framework.
-- A policy that is too permissive in an application that opened it. What this
-  package ships denies everything; what an application opens is its own.
+- What a company does with what it receives. Each one's privacy policy is linked
+  in `docs/destinations.md`.
+- A setting in a tool's own panel that turns on what this package leaves off,
+  such as automatic matching of e-mails. `docs/destinations.md` lists them.
